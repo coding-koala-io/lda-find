@@ -110,23 +110,35 @@ function mappingFieldType(source, name) {
 
 function getMapping(store, index, type) {
   const mappings = Object.create(null);
+  const result = {[index]: {mappings}};
+  const budget = new ResponseBudget();
+  budget.add(result);
+  function addType(name) {
+    const mapping = {properties: Object.create(null)};
+    budget.member(name, mapping);
+    mappings[name] = mapping;
+    return mapping;
+  }
   const documents = store.select([index], type === undefined ? undefined : [type]);
-  if (type !== undefined) mappings[type] = {properties: Object.create(null)};
-  // Bound inference using the store's cached document sizes. Every live type
-  // still gets an entry, even when its documents are too large to inspect.
+  if (type !== undefined) addType(type);
+  // Bound inference using the store's cached document sizes. Type entries
+  // consume response capacity even when their documents are skipped.
   let remainingBytes = 1024 * 1024;
   for (const doc of documents) {
-    const {properties} = mappings[doc.type] ??= {properties: Object.create(null)};
+    const {properties} = mappings[doc.type] ?? addType(doc.type);
     const {bytes} = store.encode(doc);
     if (bytes > remainingBytes) continue;
     remainingBytes -= bytes;
     for (const name of Object.keys(doc.source)) {
       if (Object.hasOwn(properties, name)) continue;
       const fieldType = mappingFieldType(doc.source, name);
-      if (fieldType !== undefined) properties[name] = {type: fieldType};
+      if (fieldType === undefined) continue;
+      const property = {type: fieldType};
+      budget.member(name, property);
+      properties[name] = property;
     }
   }
-  return {[index]: {mappings}};
+  return result;
 }
 
 /** Routes implement only the profile described in docs/compatibility.md. */
@@ -149,6 +161,7 @@ export function handleProtocol({store, method, segments, params, text, send, max
       throw new HttpError(400, 'Mapping requires a concrete index and type');
     }
     if (mappingRead) return send(200, getMapping(store, index, mappingType));
+    json(text);
     return send(200, {acknowledged: true});
   }
   const document = documentRoute(segments);

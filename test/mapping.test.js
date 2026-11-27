@@ -29,6 +29,23 @@ test('GET index mapping skips oversized documents and reports nested values as o
   }}});
 });
 
+test('GET index mapping counts long type names and inferred properties toward the response limit', async t => {
+  const {request, server} = await gateway(t);
+  const typePrefix = 'T'.repeat(64 * 1024 - 256);
+  server.store.transaction(() => {
+    for (let i = 0; i < 256; i++) server.store.put('pages', `${typePrefix}${i}`, 'one', {});
+  });
+  const withinBudget = await request('/pages/_mapping');
+  assert.equal(withinBudget.status, 200);
+  assert.equal(Object.keys(withinBudget.data.pages.mappings).length, 256);
+
+  const property = 'p'.repeat(128 * 1024);
+  server.store.transaction(() => server.store.put('pages', `${typePrefix}0`, 'one', {[property]: true}));
+  const result = await request('/pages/_mapping');
+  assert.equal(result.status, 413);
+  assert.deepEqual(result.data, {error: 'Search aggregate response byte quota exceeded', status: 413});
+});
+
 for (const path of ['/pages/Product/_mapping', '/pages/_mapping/Product']) {
   test(`GET ${path} returns only the requested type`, async t => {
     const {put, request} = await gateway(t);
@@ -45,6 +62,9 @@ for (const path of ['/pages/Product/_mapping', '/pages/_mapping/Product']) {
     const query = {query: {term: {title: 'Jacket'}}};
     const before = (await search(query)).hits;
     assert.equal(before.total, 1);
+    const malformed = await request(path, {method: 'PUT', body: '{broken'});
+    assert.equal(malformed.status, 400);
+    assert.deepEqual(malformed.data, {error: 'Malformed JSON body', status: 400});
     const result = await request(path, {method: 'PUT', body: {properties: {title: {type: 'long'}}}});
     assert.equal(result.status, 200);
     assert.deepEqual(result.data, {acknowledged: true});
