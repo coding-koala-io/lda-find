@@ -88,7 +88,7 @@ See [docs/compatibility.md](docs/compatibility.md) for endpoint coverage and exa
 
 These features are not supported in LDA Local Find:
 
-- **Statistics, related queries, autocomplete (manual and learned), CSV export and import, synonyms (one-way and two-way), boosting weights, and connectors:** each endpoint returns HTTP `501` with a short JSON reason.
+- **Statistics, related queries, autocomplete (manual and learned), CSV export and import, synonyms (one-way and two-way), boosting weights, and connectors:** unimplemented `_stats`/`_admin` and connector routes return HTTP **501** with a short JSON reason when sent with JSON or no content type (non-JSON content types such as CSV or form labels return **415**; visitor suggestion/tracking and clear-statistics routes return empty or no-op **200** replies as listed above; missing/unsupported options or search-time synonym and `boosting`-operator clauses return **400**).
 - **Cloud-only services (outside the scope of a local tool):** Graph Portal, Find account setup, and Personalized Search are not supported.
 
 ## Configuration
