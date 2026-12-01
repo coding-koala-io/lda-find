@@ -84,6 +84,13 @@ See [docs/compatibility.md](docs/compatibility.md) for endpoint coverage and exa
 - **Statistics or analytics.** Did-you-mean, spellcheck and autocomplete return empty `hits`. Query/hit tracking returns fixed dummy acknowledgements, retains no events and never records tracking bodies. Clear statistics succeeds as a no-op. Totals, GDPR and sanitizer management are unsupported. Nothing is sent anywhere by these endpoints.
 - **Remote or production operation.** The server binds only to `127.0.0.1`, validates local Host headers, and accepts Origin only for `http`/`https` on `localhost`, `127.0.0.1` or `[::1]` at any port. Comma-separated Origin lists pass only when every trimmed entry is the same allowed origin; mixed origins, empty entries and non-loopback entries receive 403. It has no telemetry or outbound service integration, distributed indexing or production guarantees.
 
+## Not supported yet
+
+These features are not supported in LDA Local Find:
+
+- **Statistics, related queries, autocomplete (manual and learned), CSV export and import, synonyms (one-way and two-way), boosting weights, and connectors:** each endpoint returns HTTP `501` with a short JSON reason.
+- **Cloud-only services (outside the scope of a local tool):** Graph Portal, Find account setup, and Personalized Search are not supported.
+
 ## Configuration
 
 | Environment setting | Default | Meaning |
