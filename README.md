@@ -28,7 +28,7 @@ Requires Node.js 24 or later and an existing, licensed CMS 12 site configured to
 
    ```powershell
    $env:EPiServer__Find__ServiceUrl = 'http://127.0.0.1:8088/local-development-key/'
-   $env:EPiServer__Find__DefaultIndex = 'local-pages'
+   $env:EPiServer__Find__DefaultIndex = 'local_pages'
    ```
 
    Alternatively, put the same settings in the site's `appsettings.Development.json`:
@@ -38,11 +38,13 @@ Requires Node.js 24 or later and an existing, licensed CMS 12 site configured to
      "EPiServer": {
        "Find": {
          "ServiceUrl": "http://127.0.0.1:8088/local-development-key/",
-         "DefaultIndex": "local-pages"
+         "DefaultIndex": "local_pages"
        }
      }
    }
    ```
+
+   Use underscores in the index name. The Find client rejects any index name containing a hyphen as an invalid index ID.
 
 3. In the CMS administration UI, run **the site's own built-in Search & Navigation indexing scheduled job**. Use the site's search page after it finishes. On the Foundation sample, the search term parameter is `?search=jacket`.
 
@@ -83,6 +85,13 @@ See [docs/compatibility.md](docs/compatibility.md) for endpoint coverage and exa
 - **Hosted search behaviour.** No stemming, hosted analyzer/ranking parity, synonym or best-bet management, arbitrary script execution/scoring, advanced facet families, geo sorting, child joins or attachment extraction. The named `ascropped` projection is a local character crop. Refresh switches acknowledge the lifecycle without delaying write visibility.
 - **Statistics or analytics.** Did-you-mean, spellcheck and autocomplete return empty `hits`. Query/hit tracking returns fixed dummy acknowledgements, retains no events and never records tracking bodies. Clear statistics succeeds as a no-op. Totals, GDPR and sanitizer management are unsupported. Nothing is sent anywhere by these endpoints.
 - **Remote or production operation.** The server binds only to `127.0.0.1`, validates local Host headers, and accepts Origin only for `http`/`https` on `localhost`, `127.0.0.1` or `[::1]` at any port. Comma-separated Origin lists pass only when every trimmed entry is the same allowed origin; mixed origins, empty entries and non-loopback entries receive 403. It has no telemetry or outbound service integration, distributed indexing or production guarantees.
+
+## Not supported yet
+
+These features are not supported in LDA Local Find:
+
+- **Statistics, related queries, autocomplete (manual and learned), CSV export and import, synonyms (one-way and two-way), boosting weights, and connectors:** unimplemented `_stats`/`_admin` and connector routes return HTTP **501** with a short JSON reason when sent with JSON or no content type (non-JSON content types such as CSV or form labels return **415**; visitor suggestion/tracking and clear-statistics routes return empty or no-op **200** replies as listed above; missing/unsupported options or search-time synonym and `boosting`-operator clauses return **400**).
+- **Cloud-only services (outside the scope of a local tool):** Graph Portal, Find account setup, and Personalized Search are not supported.
 
 ## Configuration
 

@@ -1,6 +1,6 @@
 # LDA CLI handoff: `lda install find`
 
-The install list is in the separate repository at `D:/projects/coding-koala/optimizely-local/lda-cli`. No file in that repository was changed during this task. This is the exact registration change to apply there, following Graph and Assets.
+The install list is in the separate `lda-cli` repository. No file in that repository was changed during this task. This is the exact registration change to apply there, following Graph and Assets.
 
 The proposed release repository is `coding-koala-io/lda-find`, matching the existing `lda-graph` / `lda-assets` convention. No remote or release was created or verified in this task. Confirm that release destination before publishing.
 
